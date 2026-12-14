@@ -2,7 +2,6 @@ import time
 
 from kivy.app import App
 from kivy.clock import Clock
-from kivy.core.window import Window
 from kivy.graphics import Color, Ellipse, Line, RoundedRectangle
 from kivy.metrics import dp, sp
 from kivy.properties import BooleanProperty, ListProperty, NumericProperty
@@ -10,8 +9,6 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
-
-Window.clearcolor = (0.965, 0.957, 0.945, 1)  # no black flash behind the UI
 
 # ---------- Design tokens ----------
 BG = (0.965, 0.957, 0.945, 1)
@@ -322,33 +319,6 @@ class FocusWellness(App):
         self.refresh()
         return root
 
-    def on_start(self):
-        self.style_system_bars()
-
-    def style_system_bars(self):
-        """Cream status/nav bars with dark icons so the app feels native."""
-        try:
-            from android.runnable import run_on_ui_thread
-            from jnius import autoclass
-
-            @run_on_ui_thread
-            def apply():
-                Activity = autoclass("org.kivy.android.PythonActivity").mActivity
-                win = Activity.getWindow()
-                WM = autoclass("android.view.WindowManager$LayoutParams")
-                win.addFlags(WM.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-                cream = 0xFFF6F4F1 - (1 << 32)  # signed ARGB int
-                win.setStatusBarColor(cream)
-                win.setNavigationBarColor(cream)
-                view = win.getDecorView()
-                flags = view.getSystemUiVisibility()
-                flags |= 0x2000 | 0x10  # LIGHT_STATUS_BAR | LIGHT_NAVIGATION_BAR
-                view.setSystemUiVisibility(flags)
-
-            apply()
-        except Exception:
-            pass
-
     # ----- timer logic -----
     def fmt(self, sec):
         sec = max(0, int(sec + 0.999))
@@ -367,7 +337,6 @@ class FocusWellness(App):
         self.remaining = float(self.total)
         self.mode.text = name.upper()
         self.status.text = "In progress"
-        self.refresh()
         self.resume()
 
     def resume(self):
